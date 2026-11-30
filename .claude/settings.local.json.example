@@ -1,0 +1,6 @@
+{
+  "env": {
+    "HK_ROLE": "frontend",
+    "HK_CONTRACT_OWNER": "0"
+  }
+}

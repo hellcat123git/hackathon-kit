@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info:
+  title: Project API
+  version: 0.1.0
+  description: >-
+    Stub contract. Change only through /contract (owner: HK_CONTRACT_OWNER=1).
+    Every change gets an entry in contract/CHANGELOG.md.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8000
+    description: Local backend
+  - url: http://localhost:4010
+    description: Prism mock (make mock)
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness check
+      tags: [system]
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+tags:
+  - name: system
+    description: Operational endpoints
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
