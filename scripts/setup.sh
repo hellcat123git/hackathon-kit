@@ -61,6 +61,10 @@ echo "== Third-party tools (ponytail, superpowers, impeccable, rtk)"
 if [ -z "$THIRD" ] && [ -t 0 ]; then read -r -p "  Run scripts/install-third-party.sh now? [y/N] " THIRD; fi
 if [[ "$THIRD" =~ ^[Yy] ]]; then bash scripts/install-third-party.sh; else echo "  skipped (run 'make install-third-party' later)"; fi
 
+if grep -q 'graphify hook-guard' .claude/settings.json 2>/dev/null && ! command -v graphify >/dev/null 2>&1; then
+  warn "this repo uses graphify but the CLI is missing: uv tool install graphifyy"
+fi
+
 cat <<'EOF'
 == Next steps
   1. Restart Claude Code in this folder, run /mcp: playwright and context7 should connect.

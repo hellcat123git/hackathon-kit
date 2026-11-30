@@ -2,9 +2,11 @@
 # Install the third-party tools the kit uses (SYSTEM_PLAN §7.2) INTO ONE REPO ONLY.
 # Never vendors anything, never enables a plugin globally.
 #
-# Usage: scripts/install-third-party.sh [--target DIR] [--dry-run] [--yes] [--only a,b] [--skip a,b] [--with rtk,rtk-hook]
+# Usage: scripts/install-third-party.sh [--target DIR] [--dry-run] [--yes] [--only a,b] [--skip a,b] [--with graphify,rtk,rtk-hook]
 #   default items : ponytail superpowers impeccable   (Claude Code plugins, repo-scoped)
-#   opt-in items  : rtk rtk-hook                       (NOT repo-scoped, see below; only with --with)
+#   opt-in items  : graphify                           (skill + hooks repo-scoped, CLI machine-wide)
+#                   rtk rtk-hook                       (NOT repo-scoped, see below)
+#                   opt-in items install only with --with or --only
 #   --target DIR  repo to install into (default: the current git repo)
 #   --dry-run     print the commands, run nothing
 #   --yes         answer yes to every item (otherwise asked per item, default no)
@@ -18,6 +20,7 @@
 #   ponytail     https://github.com/DietrichGebert/ponytail  marketplace "ponytail", plugin ponytail@ponytail
 #   superpowers  https://github.com/obra/superpowers         superpowers@claude-plugins-official (anthropics/claude-plugins-official)
 #   impeccable   https://github.com/pbakaus/impeccable       marketplace "impeccable", plugin impeccable@impeccable
+#   graphify     https://github.com/Graphify-Labs/graphify    PyPI "graphifyy" (double y; other graphify* are unaffiliated)
 #   rtk          https://github.com/rtk-ai/rtk               brew install rtk | official install.sh (NOT the crates.io "rtk")
 set -euo pipefail
 
@@ -30,7 +33,7 @@ while [ $# -gt 0 ]; do
     --skip) SKIP="${2:?--skip needs a list}"; shift ;;
     --with) WITH="${2:?--with needs a list}"; shift ;;
     --target) TARGET="${2:?--target needs a dir}"; shift ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
     *) echo "unknown flag: $1" >&2; exit 1 ;;
   esac
   shift
@@ -86,6 +89,27 @@ if wanted impeccable; then
   echo "      Installed at local scope: this repo, this person only. Backend person: --skip impeccable."
 fi
 install_plugin impeccable impeccable@impeccable impeccable pbakaus/impeccable local
+
+if wanted graphify 1; then
+  echo "== graphify (https://github.com/Graphify-Labs/graphify)"
+  echo "  skill, hooks and CLAUDE.md notes go into this repo only; the 'graphify' CLI itself is machine-wide."
+  echo "  every teammate needs the CLI too, because the committed hooks call it."
+  if [ -f .claude/skills/graphify/SKILL.md ] && grep -q 'graphify hook-guard' .claude/settings.json 2>/dev/null; then
+    echo "  already set up in this repo, skipping"
+  elif ask "Set up graphify in this repo?"; then
+    if ! command -v graphify >/dev/null 2>&1; then
+      if command -v uv >/dev/null 2>&1; then run uv tool install graphifyy
+      elif command -v pipx >/dev/null 2>&1; then run pipx install graphifyy
+      else echo "  needs uv or pipx, skipping" >&2
+      fi
+    fi
+    if command -v graphify >/dev/null 2>&1 || [ "$DRY" = 1 ]; then
+      run graphify install --project
+    else
+      echo "  'graphify' not on PATH, not set up (try: uv tool update-shell, then rerun)" >&2
+    fi
+  fi
+fi
 
 if wanted rtk 1; then
   echo "== rtk (https://github.com/rtk-ai/rtk)"

@@ -4,7 +4,7 @@ Generic Claude Code tooling for a two-person hackathon team: one person on the f
 
 It contains **no product code**. Only agents, hooks, skills, docs and templates that work for any idea. You import it into your hackathon repo at kickoff as one labeled commit and write the product during the event.
 
-**Nothing is installed globally.** Kit files are copied into the one repo you choose. Plugins are enabled at project scope (`<repo>/.claude/settings.json`) or local scope (`<repo>/.claude/settings.local.json`), so your other repos are untouched. Claude Code caches the plugin files under `~/.claude/plugins`, but they are only enabled in that repo. The one exception is RTK: it's a machine-wide binary with a global hook, so it's opt-in and never installed by default.
+**Nothing is installed globally.** Kit files are copied into the one repo you choose. Plugins are enabled at project scope (`<repo>/.claude/settings.json`) or local scope (`<repo>/.claude/settings.local.json`), so your other repos are untouched. Claude Code caches the plugin files under `~/.claude/plugins`, but they are only enabled in that repo. The exceptions are opt-in and never installed by default: RTK (machine-wide binary with a global hook) and the Graphify command-line tool (machine-wide; its skill and hooks stay in your repo).
 
 ## Setup (≤10 steps)
 
@@ -17,6 +17,16 @@ It contains **no product code**. Only agents, hooks, skills, docs and templates 
 5. Restart Claude Code in the repo. Run `/mcp` and check that `playwright` and `context7` connect. (Optional: export `CONTEXT7_API_KEY` for higher Context7 rate limits.)
 6. Teammate: clone the hackathon repo, run `bash scripts/setup.sh`, and accept the project plugins when Claude Code asks (or run `make install-third-party`).
 7. Before the event, send the questions in `docs/RULES_CHECK.md` to the organizers and screenshot their answers.
+
+### Optional: Graphify
+
+A queryable knowledge graph of the codebase. It's most useful once the code has grown, so you can add it mid-event from inside the hackathon repo:
+
+```bash
+bash scripts/install-third-party.sh --only graphify
+```
+
+At install time, use `--with graphify` on `install-into.sh` or `new-project.sh` (with third-party installs on). It adds a skill, hooks in `.claude/settings.json` and a section in `CLAUDE.md`. Teammates need the CLI too (`uv tool install graphifyy`). Restart Claude Code, then type `/graphify .`. To remove it: `graphify claude uninstall --project`, and check `git diff`.
 
 ## At the event
 
@@ -52,6 +62,7 @@ Third-party tools are installed from their official sources by `scripts/install-
 - [ponytail](https://github.com/DietrichGebert/ponytail): smallest-change discipline
 - [Superpowers](https://github.com/obra/superpowers): brainstorm and plan (plan phase only)
 - [Impeccable](https://github.com/pbakaus/impeccable): design skill (frontend lane only)
+- [Graphify](https://github.com/Graphify-Labs/graphify): codebase knowledge graph (opt-in)
 - [RTK](https://github.com/rtk-ai/rtk): shell output filtering (opt-in; not the unrelated crates.io `rtk`)
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp), [Context7](https://github.com/upstash/context7)
 - [Prism](https://github.com/stoplightio/prism), [openapi-typescript](https://github.com/openapi-ts/openapi-typescript), [Redocly CLI](https://github.com/Redocly/redocly-cli), [datamodel-code-generator](https://github.com/koxudaxi/datamodel-code-generator)

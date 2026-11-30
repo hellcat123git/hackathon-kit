@@ -4,6 +4,7 @@ Usage limits are a team resource. These rules keep context small and Opus time f
 
 ## Always
 - **ponytail** on during build (smallest complete change). **RTK** filters shell output; check it works with `rtk gain`. It filters Bash only, not Read/Grep, and its savings are self-reported.
+- **Graphify** (opt-in): add once the codebase has grown. Its skill file is about 50 KB and loads when used; its CLAUDE.md section loads every turn. Savings not measured here.
 - `CLAUDE.md` stays ≤150 lines. Ops skills are user-invoked only (`disable-model-invocation: true`), so they stay out of the per-turn listing.
 - ≤5 MCP servers. At kickoff run `/context` and write the baseline here: ____ tokens.
 - Noisy work goes to **Haiku subagents with strict output contracts**: `explorer` (search), `test-runner` (failures only), `log-summarizer` (logs >50 lines).

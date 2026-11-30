@@ -12,7 +12,7 @@ while [ $# -gt 0 ]; do
     --private) VIS=private ;;
     --dry-run) DRY=1 ;;
     --dir) DIR="${2:?}"; shift ;;
-    --role|--owner|--third-party) PASS+=("$1" "${2:?}"); shift ;;
+    --role|--owner|--third-party|--with) PASS+=("$1" "${2:?}"); shift ;;
     -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
     -*) echo "unknown flag: $1" >&2; exit 1 ;;
     *) NAME="$1" ;;

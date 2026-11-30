@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the kit into an EXISTING hackathon repo (repo-scoped; nothing global).
 # Usage: scripts/install-into.sh <target-repo> [--role frontend|backend] [--owner 0|1]
-#          [--third-party yes|no|ask] [--force] [--commit|--no-commit] [--dry-run]
+#          [--third-party yes|no|ask] [--with graphify] [--force] [--commit|--no-commit] [--dry-run]
 #
 # 1. copies kit files that don't exist in the target yet (--force overwrites)
 # 2. appends missing kit .gitignore lines to the target's .gitignore
@@ -16,12 +16,13 @@ PATHS=(.claude CLAUDE.md Makefile .mcp.json .worktreeinclude contract status doc
 # Kit-build spec and raw research notes are not needed at the event.
 EXCLUDE='^(docs/SYSTEM_PLAN\.md|docs/research/notes/)'
 
-TARGET="" ROLE="" OWNER="" THIRD=ask FORCE=0 COMMIT="" DRY=0
+TARGET="" ROLE="" OWNER="" THIRD=ask FORCE=0 COMMIT="" DRY=0 WITH=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --role) ROLE="${2:?}"; shift ;;
     --owner) OWNER="${2:?}"; shift ;;
     --third-party) THIRD="${2:?}"; shift ;;
+    --with) WITH="${2:?}"; shift ;;
     --force) FORCE=1 ;;
     --commit) COMMIT=1 ;;
     --no-commit) COMMIT=0 ;;
@@ -60,7 +61,7 @@ if [ "$DRY" = 1 ]; then
   echo "  + copy ${#COPY[@]} files into $TARGET"
   echo "  + bash scripts/setup.sh ${ROLE:+--role $ROLE} ${OWNER:+--owner $OWNER} --third-party no   (in target)"
   echo "  + install-third-party (third-party: $THIRD):"
-  bash "$KIT/scripts/install-third-party.sh" --target "$TARGET" --dry-run $([ "$ROLE" = backend ] && echo "--skip impeccable") | sed 's/^/      /'
+  bash "$KIT/scripts/install-third-party.sh" --target "$TARGET" --dry-run ${WITH:+--with "$WITH"} $([ "$ROLE" = backend ] && echo "--skip impeccable") | sed 's/^/      /'
   echo "  + git add <kit files> .gitignore .claude/settings.json && git commit -m \"$MSG\""
   exit 0
 fi
@@ -80,6 +81,7 @@ bash scripts/setup.sh "${SETUP_ARGS[@]}"
 
 TP_ARGS=(--target "$TARGET")
 [ "$ROLE" = backend ] && TP_ARGS+=(--skip impeccable)
+[ -z "$WITH" ] || TP_ARGS+=(--with "$WITH")
 case "$THIRD" in
   yes) bash scripts/install-third-party.sh "${TP_ARGS[@]}" --yes ;;
   ask) bash scripts/install-third-party.sh "${TP_ARGS[@]}" ;;
@@ -93,6 +95,9 @@ fi
 if [ "$COMMIT" = 1 ]; then
   ADD=(.gitignore ${COPY[@]+"${COPY[@]}"})
   [ -f .claude/settings.json ] && ADD+=(.claude/settings.json)
+  if [[ ",$WITH," == *,graphify,* ]] && [ -f .claude/skills/graphify/SKILL.md ]; then
+    for f in CLAUDE.md .claude/CLAUDE.md .claude/skills/graphify; do [ -e "$f" ] && ADD+=("$f"); done
+  fi
   git add -- "${ADD[@]}"
   git commit -q -m "$MSG" && echo "committed: $MSG"
 fi

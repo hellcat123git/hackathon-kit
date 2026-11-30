@@ -7,6 +7,7 @@ Checked against Claude Code 2.1.304 and its docs (code.claude.com/docs) on 2026-
 - RTK is opt-in (`--with rtk,rtk-hook`): its binary is machine-wide and its only Claude Code hook (`rtk init -g`) is global.
 - `BOOTSTRAP.md` added: instructions for Claude to set up a fresh hackathon repo from the kit.
 - `new-project.sh` reuses `install-into.sh`; neither copies `docs/SYSTEM_PLAN.md` or `docs/research/notes/`.
+- Graphify added as opt-in (not in the original plan): `--with graphify`. It runs `graphify install --project`, which edits `.claude/settings.json` (hooks, and reformats the file), appends to `CLAUDE.md` (73 → 84 lines), and writes `.claude/CLAUDE.md` and `.claude/skills/graphify/`. The CLI is machine-wide. `graphify-out/` is gitignored to avoid two-person merge conflicts, although Graphify's CLAUDE.md note mentions committing the graph.
 
 ## Subagents and skills
 - `tools` does not accept patterns like `Bash(git diff*)`. reviewer and security-reviewer get `Bash`, limited to read-only git by their prompt.
