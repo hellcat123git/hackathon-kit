@@ -24,5 +24,5 @@ Checked against Claude Code 2.1.304 and its docs (code.claude.com/docs) on 2026-
 - guard-dangerous-bash does not parse inside `bash -c` / `eval`; permissions.deny is the second layer.
 
 ## Known open items
-- `contract/openapi.yaml` fails `redocly lint` with 1 error (`security-defined`). Fix (contract owner only): delete the `servers:` block and add `security: []` to `GET /health`.
+- `contract/openapi.yaml` lint fixed: `servers` is relative (`/`; removing it fails `no-empty-servers`, localhost URLs warn) and `GET /health` has `security: []`. Remaining warning: no 4xx response, fine for a health check. Prism mock verified to return `{"status":"ok"}`.
 - Not verified: /agents load test (needs interactive session), Linux `date -d` path, shellcheck, Phase 10 rehearsal, the Agent Mail `--header` command, Impeccable `document`/`shape` command names.

@@ -9,16 +9,15 @@ info:
     name: MIT
     identifier: MIT
 servers:
-  - url: http://localhost:8000
-    description: Local backend
-  - url: http://localhost:4010
-    description: Prism mock (make mock)
+  - url: /
+    description: Same origin (backend on :8000, Prism mock on :4010 via make mock)
 paths:
   /health:
     get:
       operationId: getHealth
       summary: Liveness check
       tags: [system]
+      security: []
       responses:
         "200":
           description: Service is up
